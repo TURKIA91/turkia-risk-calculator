@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TURKIA Risk Calculator</title>
+  <style>
+    :root {
+      --bg: #090e1c;
+      --card: #11192e;
+      --card-2: #17223d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #253459;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 14px 72px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title-row h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+    .iso-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .badge {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .badge.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { filter: brightness(1.06); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    button.ghost-danger {
+      background: transparent;
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.06rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .field label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .preset:hover { color: var(--text); border-color: var(--accent); }
+    .ctrl-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      color: #fff;
+      font-weight: 700;
+      margin-inline-start: 6px;
+    }
+    .cat-Preventive { background: #2563eb; }
+    .cat-Detective { background: #7c3aed; }
+    .cat-Corrective { background: #d97706; }
+    .cat-Recovery { background: #059669; }
+    .cat-Awareness { background: #db2777; }
+    .box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-top: 10px;
+    }
+    .big-score {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-inline: 6px;
+    }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: start; vertical-align: top; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .mini-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      inset-inline-end: 16px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <h1 id="tAppTitle">TURKIA Risk Calculator</h1>
+        </div>
+        <div class="iso-badges">
+          <span class="badge">ISO 31000</span>
+          <span class="badge">ISO/IEC 27005</span>
+          <span class="badge">ISO 22301 (BIA)</span>
+          <span class="badge accent" id="tAppetiteBadge">Risk Appetite: 9 / 25</span>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <label class="muted" for="appetiteVal" id="tAppetiteLbl">Appetite (1-25):</label>
+        <input type="number" id="appetiteVal" min="1" max="25" value="9" style="width:72px" />
+        <button type="button" id="toggleLang">EN / AR</button>
+        <button type="button" id="toggleTheme">Dark / Light</button>
+        <button type="button" id="exportCsv">CSV</button>
+        <button type="button" id="exportJson">JSON</button>
+        <button type="button" id="importJsonBtn">Import JSON</button>
+        <input type="file" id="importJsonFile" accept=".json" hidden />
+      </div>
+    </header>
+
+    <form id="riskForm">
+      <section class="card">
+        <h2 id="tSec1">1. Risk Identification, Threat, Vulnerability & BIA</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="riskTitle" id="tLblTitle">Risk Title</label>
+            <input type="text" id="riskTitle" required placeholder="e.g., Ransomware on Core Server" />
+          </div>
+          <div class="field">
+            <label for="assetInput" id="tLblAsset">Asset / System Affected</label>
+            <input type="text" id="assetInput" placeholder="e.g., Core ERP & Risk Portal" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="riskDesc" id="tLblDesc">Risk Description</label>
+          <textarea id="riskDesc" placeholder="Describe risk scenario, potential disruption, and operational impact..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="threatInput" id="tLblThreat">Threat</label>
+            <input type="text" id="threatInput" placeholder="e.g., Ransomware / Phishing" />
+            <div class="preset-list" id="threatPresets"></div>
+          </div>
+          <div class="field">
+            <label for="vulnInput" id="tLblVuln">Vulnerability</label>
+            <input type="text" id="vulnInput" placeholder="e.g., Unpatched OS / Missing MFA" />
+            <div class="preset-list" id="vulnPresets"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="rtoInput">RTO</label>
+            <input type="text" id="rtoInput" placeholder="e.g., 4 hours" />
+          </div>
+          <div class="field">
+            <label for="rpoInput">RPO</label>
+            <input type="text" id="rpoInput" placeholder="e.g., 1 hour" />
+          </div>
+          <div class="field">
+            <label for="mtpdInput">MTPD</label>
+            <input type="text" id="mtpdInput" placeholder="e.g., 8 hours" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="likelihoodSel" id="tLblL">Likelihood (1 - 5)</label>
+            <select id="likelihoodSel">
+              <option value="1">1 - Rare</option>
+              <option value="2">2 - Unlikely</option>
+              <option value="3" selected>3 - Possible</option>
+              <option value="4">4 - Likely</option>
+              <option value="5">5 - Almost Certain</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="impactSel" id="tLblI">Impact (1 - 5)</label>
+            <select id="impactSel">
+              <option value="1">1 - Negligible</option>
+              <option value="2">2 - Minor</option>
+              <option value="3" selected>3 - Moderate</option>
+              <option value="4">4 - Major</option>
+              <option value="5">5 - Severe</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="box">
+          <strong id="tLblInherent">Inherent Risk (L × I):</strong>
+          <span class="big-score" id="inherentOut">9</span> / 25
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="tSec2">2. Mitigation Controls (5 Categories, Weights & Effectiveness)</h2>
+        <div class="btn-row" style="margin-top:0; margin-bottom:12px;">
+          <button type="button" id="addControlBtn">+ Add Control</button>
+          <button type="button" id="normWeightsBtn">Normalize Weights to 100%</button>
+        </div>
+        <div id="controlsList"></div>
+        <div class="box" id="controlSummaryBox"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="tSec3">3. Response Way, Accept Risk & Risk Appetite Method</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="responseWaySel" id="tLblResp">Response Way</label>
+            <select id="responseWaySel">
+              <option value="Reduce">Reduce</option>
+              <option value="Accept">Accept</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Avoid">Avoid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="acceptRiskBox" id="tLblAccept">Accept Risk Decision</label>
+            <div style="display:flex; align-items:center; gap:8px; padding-top:6px;">
+              <input type="checkbox" id="acceptRiskBox" />
+              <span class="muted" id="tAcceptHint">Formally accept residual exposure</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="acceptNoteInput" id="tLblNote">Acceptance / Treatment Rationale</label>
+          <input type="text" id="acceptNoteInput" placeholder="Approval note, compensating action, transfer policy, or avoidance plan..." />
+        </div>
+        <div class="box" id="appetiteMethodBox"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="tSec4">4. Pre-Residual Implementation Gate & Final Residual Risk</h2>
+        <div class="field">
+          <label for="preGateSel" id="tLblGate">Implementation Status Before Residual Calculation</label>
+          <select id="preGateSel">
+            <option value="Not Implemented">Not Implemented (0% realization)</option>
+            <option value="Partially Implemented" selected>Partially Implemented (50% realization)</option>
+            <option value="Implemented">Implemented (85% realization)</option>
+            <option value="Fully Implemented">Fully Implemented (100% realization)</option>
+          </select>
+        </div>
+        <div class="box">
+          <div>
+            <strong id="tLblResidual">Final Residual Risk:</strong>
+            <span class="big-score" id="residualOut">6.98</span> / 25
+            <span id="appetiteResultTag"></span>
+          </div>
+          <p class="muted" id="derivationOut" style="margin-top:8px; margin-bottom:0;"></p>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="primary" id="saveBtn">Save Risk to Register</button>
+          <button type="button" id="resetFormBtn">Reset Form</button>
+        </div>
+      </section>
+    </form>
+
+    <section class="card">
+      <h2 id="tSec5">5. Risk Register</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="searchBox" id="tLblSearch">Search Risks</label>
+          <input type="text" id="searchBox" placeholder="Search by title, threat, vulnerability, asset..." />
+        </div>
+        <div class="field">
+          <label for="filterRespSel" id="tLblFilter">Filter by Response Way</label>
+          <select id="filterRespSel">
+            <option value="ALL">ALL</option>
+            <option value="Reduce">Reduce</option>
+            <option value="Accept">Accept</option>
+            <option value="Transfer">Transfer</option>
+            <option value="Avoid">Avoid</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="th1">Risk</th>
+              <th id="th2">Inherent</th>
+              <th id="th3">Control Eff.</th>
+              <th id="th4">Response</th>
+              <th id="th5">Residual</th>
+              <th id="th6">Appetite</th>
+              <th id="th7">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="regBody"></tbody>
+        </table>
+      </div>
+      <div class="cards-grid" id="regCards"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const CATS = ["Preventive", "Detective", "Corrective", "Recovery", "Awareness"];
+    const DEF_W = { Preventive: 30, Detective: 20, Corrective: 20, Recovery: 15, Awareness: 15 };
+    const STATUS_MULT = {
+      "Not Implemented": 0,
+      "Partially Implemented": 0.5,
+      "Implemented": 0.85,
+      "Fully Implemented": 1.0
+    };
+    const THREATS = ["Phishing / Social Engineering", "Ransomware / Malware", "Unauthorized Access", "Service Outage"];
+    const VULNS = ["Unpatched Systems", "Weak Access Control", "Missing Backup Testing", "Lack of Monitoring"];
+
+    const SEED_RISKS = [
+      {
+        id: "seed-1",
+        title: "Ransomware Encryption of Core ERP",
+        asset: "Core ERP & Risk Database",
+        desc: "Malicious encryption halts risk register and business operations.",
+        threat: "Ransomware / Malware",
+        vuln: "Unpatched Systems",
+        rto: "4h", rpo: "1h", mtpd: "8h",
+        likelihood: 4, impact: 5,
+        controls: [
+          { category: "Preventive", weight: 60, effectiveness: 80, status: "Implemented" },
+          { category: "Recovery", weight: 40, effectiveness: 75, status: "Partially Implemented" }
+        ],
+        responseWay: "Reduce",
+        acceptRisk: false,
+        acceptNote: "EDR rollout and immutable backup drills in progress.",
+        preStatus: "Partially Implemented"
+      },
+      {
+        id: "seed-2",
+        title: "Delayed Alert on Privileged Account Activity",
+        asset: "Identity & Directory Services",
+        desc: "Privileged access misuse is not detected immediately.",
+        threat: "Unauthorized Access",
+        vuln: "Lack of Monitoring",
+        rto: "2h", rpo: "30m", mtpd: "6h",
+        likelihood: 3, impact: 3,
+        controls: [
+          { category: "Detective", weight: 70, effectiveness: 85, status: "Fully Implemented" },
+          { category: "Awareness", weight: 30, effectiveness: 70, status: "Implemented" }
+        ],
+        responseWay: "Accept",
+        acceptRisk: true,
+        acceptNote: "Residual sits within risk appetite and formally accepted.",
+        preStatus: "Implemented"
+      }
+    ];
+
+    const app = {
+      lang: localStorage.getItem("turkia_lang_v2") || "ar",
+      theme: localStorage.getItem("turkia_theme_v2") || "dark",
+      appetite: Number(localStorage.getItem("turkia_appetite_v2") || 9),
+      risks: JSON.parse(localStorage.getItem("turkia_risks_v2") || "null") || SEED_RISKS,
+      editId: null,
+      controls: [
+        { category: "Preventive", weight: 60, effectiveness: 80, status: "Implemented" },
+        { category: "Detective", weight: 40, effectiveness: 70, status: "Partially Implemented" }
+      ]
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = el("toastBox");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function applyLocaleAndTheme() {
+      document.documentElement.lang = app.lang;
+      document.documentElement.dir = app.lang === "ar" ? "rtl" : "ltr";
+      document.documentElement.setAttribute("data-theme", app.theme);
+      const ar = app.lang === "ar";
+      el("tAppTitle").textContent = ar ? "حاسبة مخاطر تركيا — TURKIA Risk Calculator" : "TURKIA Risk Calculator";
+      el("tAppetiteLbl").textContent = ar ? "حد الشهية (1-25):" : "Appetite (1-25):";
+      el("tSec1").textContent = ar ? "١. تحديد الخطر والتهديد ونقطة الضعف وBIA" : "1. Risk Identification, Threat, Vulnerability & BIA";
+      el("tLblTitle").textContent = ar ? "عنوان الخطر" : "Risk Title";
+      el("tLblAsset").textContent = ar ? "الأصل أو النظام المتأثر" : "Asset / System Affected";
+      el("tLblDesc").textContent = ar ? "وصف الخطر" : "Risk Description";
+      el("tLblThreat").textContent = ar ? "التهديد (Threat)" : "Threat";
+      el("tLblVuln").textContent = ar ? "نقطة الضعف (Vulnerability)" : "Vulnerability";
+      el("tLblL").textContent = ar ? "الاحتمالية (1 - 5)" : "Likelihood (1 - 5)";
+      el("tLblI").textContent = ar ? "الأثر (1 - 5)" : "Impact (1 - 5)";
+      el("tLblInherent").textContent = ar ? "المخاطر الكامنة (Inherent Risk):" : "Inherent Risk (L × I):";
+      el("tSec2").textContent = ar ? "٢. ضوابط المعالجة (الفئات الخمس والأوزان والفعالية)" : "2. Mitigation Controls (5 Categories, Weights & Effectiveness)";
+      el("addControlBtn").textContent = ar ? "+ إضافة ضابط" : "+ Add Control";
+      el("normWeightsBtn").textContent = ar ? "توحيد الأوزان إلى 100%" : "Normalize Weights to 100%";
+      el("tSec3").textContent = ar ? "٣. أسلوب الاستجابة وقبول الخطر ومنهجية الشهية" : "3. Response Way, Accept Risk & Risk Appetite Method";
+      el("tLblResp").textContent = ar ? "أسلوب الاستجابة (Response Way)" : "Response Way";
+      el("tLblAccept").textContent = ar ? "قرار قبول الخطر (Accept Risk)" : "Accept Risk Decision";
+      el("tAcceptHint").textContent = ar ? "تأكيد قبول الخطر المتبقي رسمياً" : "Formally accept residual exposure";
+      el("tLblNote").textContent = ar ? "مبرر القبول أو خطة المعالجة" : "Acceptance / Treatment Rationale";
+      el("tSec4").textContent = ar ? "٤. حالة التنفيذ قبل Residual والمخاطر المتبقية النهائية" : "4. Pre-Residual Implementation Gate & Final Residual Risk";
+      el("tLblGate").textContent = ar ? "حالة التنفيذ قبل حساب Residual Risk" : "Implementation Status Before Residual Calculation";
+      el("tLblResidual").textContent = ar ? "المخاطر المتبقية (Residual Risk):" : "Final Residual Risk:";
+      el("saveBtn").textContent = ar ? "حفظ الخطر في السجل" : "Save Risk to Register";
+      el("resetFormBtn").textContent = ar ? "تفريغ النموذج" : "Reset Form";
+      el("tSec5").textContent = ar ? "٥. سجل المخاطر (Risk Register)" : "5. Risk Register";
+      el("tLblSearch").textContent = ar ? "بحث في السجل" : "Search Risks";
+      el("tLblFilter").textContent = ar ? "تصفية حسب أسلوب الاستجابة" : "Filter by Response Way";
+      el("th1").textContent = ar ? "الخطر" : "Risk";
+      el("th2").textContent = ar ? "الكامن" : "Inherent";
+      el("th3").textContent = ar ? "فعالية الضوابط" : "Control Eff.";
+      el("th4").textContent = ar ? "الاستجابة" : "Response";
+      el("th5").textContent = ar ? "المتبقي" : "Residual";
+      el("th6").textContent = ar ? "الحد المقبول" : "Appetite";
+      el("th7").textContent = ar ? "إجراءات" : "Actions";
+      recalc();
+      renderRegister();
+    }
+
+    function renderPresets() {
+      el("threatPresets").innerHTML = THREATS.map(t =>
+        `<span class="preset" onclick="document.getElementById('threatInput').value='${t}'; recalc();">${t}</span>`
+      ).join("");
+      el("vulnPresets").innerHTML = VULNS.map(v =>
+        `<span class="preset" onclick="document.getElementById('vulnInput').value='${v}'; recalc();">${v}</span>`
+      ).join("");
+    }
+
+    function renderControls() {
+      const ar = app.lang === "ar";
+      el("controlsList").innerHTML = app.controls.map((c, idx) => `
+        <div class="ctrl-card">
+          <div class="field" style="margin:0">
+            <label>${ar ? "الفئة" : "Category"}<span class="cat-tag cat-${c.category}">${c.category}</span></label>
+            <select onchange="setCtrl(${idx}, 'category', this.value)">
+              ${CATS.map(cat => `<option value="${cat}" ${c.category === cat ? "selected" : ""}>${cat}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field" style="margin:0">
+            <label>${ar ? "الوزن (%)" : "Weight (%)"}</label>
+            <input type="number" min="0" max="100" value="${c.weight}" onchange="setCtrl(${idx}, 'weight', Number(this.value))" />
+          </div>
+          <div class="field" style="margin:0">
+            <label>${ar ? "الفعالية (%)" : "Effectiveness (%)"}</label>
+            <input type="number" min="0" max="100" value="${c.effectiveness}" onchange="setCtrl(${idx}, 'effectiveness', Number(this.value))" />
+          </div>
+          <div class="field" style="margin:0">
+            <label>${ar ? "حالة الضابط" : "Status"}</label>
+            <select onchange="setCtrl(${idx}, 'status', this.value)">
+              ${Object.keys(STATUS_MULT).map(st => `<option value="${st}" ${c.status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <button type="button" class="ghost-danger" onclick="delCtrl(${idx})">${ar ? "حذف" : "Remove"}</button>
+          </div>
+        </div>
+      `).join("");
+      recalc();
+    }
+
+    window.setCtrl = function(idx, k, v) {
+      app.controls[idx][k] = v;
+      if (k === "category") renderControls();
+      else recalc();
+    };
+
+    window.delCtrl = function(idx) {
+      if (app.controls.length <= 1) return;
+      app.controls.splice(idx, 1);
+      renderControls();
+    };
+
+    el("addControlBtn").addEventListener("click", () => {
+      const used = new Set(app.controls.map(c => c.category));
+      const cat = CATS.find(c => !used.has(c)) || "Preventive";
+      app.controls.push({ category: cat, weight: DEF_W[cat] || 20, effectiveness: 75, status: "Partially Implemented" });
+      renderControls();
+    });
+
+    el("normWeightsBtn").addEventListener("click", () => {
+      const sum = app.controls.reduce((a, b) => a + (Number(b.weight) || 0), 0);
+      if (sum <= 0) return;
+      let acc = 0;
+      app.controls.forEach((c, i) => {
+        if (i === app.controls.length - 1) c.weight = Math.max(0, 100 - acc);
+        else {
+          const w = Math.round(((Number(c.weight) || 0) / sum) * 100);
+          c.weight = w;
+          acc += w;
+        }
+      });
+      renderControls();
+      showToast(app.lang === "ar" ? "تم ضبط الأوزان لتصبح 100%" : "Weights normalized to 100%");
+    });
+
+    function calcRisk(item) {
+      const inherent = Number(item.likelihood) * Number(item.impact);
+      const sumW = item.controls.reduce((s, c) => s + (Number(c.weight) || 0), 0) || 1;
+      const weightedEff = item.controls.reduce((s, c) => {
+        const w = (Number(c.weight) || 0) / sumW;
+        const m = STATUS_MULT[c.status] ?? 0.5;
+        return s + w * (Number(c.effectiveness) || 0) * m;
+      }, 0);
+      const gateMult = STATUS_MULT[item.preStatus] ?? 0.5;
+      const redFrac = Math.min(0.95, Math.max(0, (weightedEff / 100) * gateMult));
+      const residual = Number((inherent * (1 - redFrac)).toFixed(2));
+      const within = residual <= app.appetite;
+      return {
+        inherent,
+        sumW,
+        weightedEff: Number(weightedEff.toFixed(1)),
+        reductionPct: Number((redFrac * 100).toFixed(1)),
+        residual,
+        within
+      };
+    }
+
+    function readForm() {
+      return {
+        id: app.editId || ("risk-" + Date.now()),
+        title: el("riskTitle").value.trim() || "Untitled Risk",
+        asset: el("assetInput").value.trim(),
+        desc: el("riskDesc").value.trim(),
+        threat: el("threatInput").value.trim(),
+        vuln: el("vulnInput").value.trim(),
+        rto: el("rtoInput").value.trim(),
+        rpo: el("rpoInput").value.trim(),
+        mtpd: el("mtpdInput").value.trim(),
+        likelihood: Number(el("likelihoodSel").value),
+        impact: Number(el("impactSel").value),
+        controls: JSON.parse(JSON.stringify(app.controls)),
+        responseWay: el("responseWaySel").value,
+        acceptRisk: el("acceptRiskBox").checked,
+        acceptNote: el("acceptNoteInput").value.trim(),
+        preStatus: el("preGateSel").value
+      };
+    }
+
+    function recalc() {
+      app.appetite = Math.min(25, Math.max(1, Number(el("appetiteVal").value) || 9));
+      localStorage.setItem("turkia_appetite_v2", app.appetite);
+      const ar = app.lang === "ar";
+      el("tAppetiteBadge").textContent = ar ? `حد الشهية: ${app.appetite} / 25` : `Risk Appetite: ${app.appetite} / 25`;
+
+      const d = readForm();
+      const m = calcRisk(d);
+      el("inherentOut").textContent = m.inherent;
+
+      const wNote = m.sumW !== 100
+        ? `<span class="warn">(${ar ? "مجموع الأوزان" : "Weights sum"}: ${m.sumW}%)</span>`
+        : `<span class="ok">(${ar ? "مجموع الأوزان" : "Weights sum"}: 100%)</span>`;
+
+      el("controlSummaryBox").innerHTML = ar
+        ? `<strong>الفعالية الموزونة للضوابط:</strong> ${m.weightedEff}% ${wNote} ← بعد عامل جاهزية التنفيذ (<strong>${d.preStatus}</strong>): نسبة الخفض الفعلية = <strong>${m.reductionPct}%</strong>.`
+        : `<strong>Weighted Control Effectiveness:</strong> ${m.weightedEff}% ${wNote} ← After readiness gate (<strong>${d.preStatus}</strong>): effective reduction = <strong>${m.reductionPct}%</strong>.`;
+
+      const accTxt = d.acceptRisk ? (ar ? "معتمد (Accepted)" : "Accepted") : (ar ? "غير معتمد" : "Not Accepted");
+      el("appetiteMethodBox").innerHTML = ar
+        ? `<strong>آلية مقارنة الشهية (Appetite Method):</strong> يُقارن <strong>Residual Risk</strong> بالحد المقبول (<strong>${app.appetite}</strong>). أسلوب الاستجابة: <strong>${d.responseWay}</strong> | قبول الخطر: <strong>${accTxt}</strong>. إذا كان Residual ≤ ${app.appetite} فهو ضمن الشهية، وإذا تجاوزه ولم يُعتمد كـ Accept Risk فيتطلب استكمال الضوابط أو الرفع للاعتماد.`
+        : `<strong>Appetite Comparison Method:</strong> <strong>Residual Risk</strong> is compared against appetite (<strong>${app.appetite}</strong>). Response Way: <strong>${d.responseWay}</strong> | Accept Risk: <strong>${accTxt}</strong>. Residual ≤ ${app.appetite} is within appetite; exceeding it without formal acceptance requires further mitigation or escalation.`;
+
+      el("residualOut").textContent = m.residual;
+      el("appetiteResultTag").innerHTML = m.within
+        ? `<span class="ok">— ${ar ? "ضمن حد الشهية (Within Appetite)" : "Within Appetite"}</span>`
+        : (d.acceptRisk
+            ? `<span class="warn">— ${ar ? "أعلى من الشهية ولكن مقبول (Accepted)" : "Above Appetite (Accepted)"}</span>`
+            : `<span class="bad">— ${ar ? "خارج حد الشهية (Outside Appetite)" : "Outside Appetite"}</span>`);
+
+      el("derivationOut").textContent = ar
+        ? `مسار الحساب: Inherent (${d.likelihood} × ${d.impact} = ${m.inherent}) ← فعالية الضوابط (${m.weightedEff}%) × حالة التنفيذ (${d.preStatus}) = خفض (${m.reductionPct}%) ← Residual (${m.inherent} × (1 - ${(m.reductionPct / 100).toFixed(2)}) = ${m.residual}).`
+        : `Derivation: Inherent (${d.likelihood} × ${d.impact} = ${m.inherent}) ← Control Effectiveness (${m.weightedEff}%) × Implementation Status (${d.preStatus}) = Reduction (${m.reductionPct}%) ← Residual (${m.inherent} × (1 - ${(m.reductionPct / 100).toFixed(2)}) = ${m.residual}).`;
+    }
+
+    function persistRisks() {
+      localStorage.setItem("turkia_risks_v2", JSON.stringify(app.risks));
+    }
+
+    el("riskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const item = readForm();
+      const idx = app.risks.findIndex(r => r.id === item.id);
+      if (idx >= 0) app.risks[idx] = item;
+      else app.risks.unshift(item);
+      app.editId = null;
+      persistRisks();
+      renderRegister();
+      recalc();
+      showToast(app.lang === "ar" ? "تم حفظ الخطر في السجل" : "Risk saved to register");
+    });
+
+    el("resetFormBtn").addEventListener("click", () => {
+      app.editId = null;
+      el("riskForm").reset();
+      app.controls = [
+        { category: "Preventive", weight: 60, effectiveness: 80, status: "Implemented" },
+        { category: "Detective", weight: 40, effectiveness: 70, status: "Partially Implemented" }
+      ];
+      renderControls();
+    });
+
+    window.editItem = function(id) {
+      const r = app.risks.find(x => x.id === id);
+      if (!r) return;
+      app.editId = r.id;
+      el("riskTitle").value = r.title || "";
+      el("assetInput").value = r.asset || "";
+      el("riskDesc").value = r.desc || "";
+      el("threatInput").value = r.threat || "";
+      el("vulnInput").value = r.vuln || "";
+      el("rtoInput").value = r.rto || "";
+      el("rpoInput").value = r.rpo || "";
+      el("mtpdInput").value = r.mtpd || "";
+      el("likelihoodSel").value = r.likelihood || 3;
+      el("impactSel").value = r.impact || 3;
+      el("responseWaySel").value = r.responseWay || "Reduce";
+      el("acceptRiskBox").checked = Boolean(r.acceptRisk);
+      el("acceptNoteInput").value = r.acceptNote || "";
+      el("preGateSel").value = r.preStatus || "Partially Implemented";
+      app.controls = JSON.parse(JSON.stringify(r.controls || []));
+      renderControls();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.delItem = function(id) {
+      app.risks = app.risks.filter(x => x.id !== id);
+      persistRisks();
+      renderRegister();
+    };
+
+    function renderRegister() {
+      const ar = app.lang === "ar";
+      const q = (el("searchBox").value || "").toLowerCase().trim();
+      const rf = el("filterRespSel").value;
+      const list = app.risks.filter(r => {
+        const okResp = rf === "ALL" || r.responseWay === rf;
+        const hay = `${r.title} ${r.asset} ${r.threat} ${r.vuln} ${r.desc}`.toLowerCase();
+        return okResp && (!q || hay.includes(q));
+      });
+
+      el("regBody").innerHTML = list.map(r => {
+        const m = calcRisk(r);
+        const appBadge = m.within
+          ? `<span class="ok">${ar ? "ضمن الشهية" : "Within"}</span>`
+          : (r.acceptRisk ? `<span class="warn">${ar ? "مقبول" : "Accepted"}</span>` : `<span class="bad">${ar ? "خارج الشهية" : "Outside"}</span>`);
+        return `
+          <tr>
+            <td><strong>${r.title}</strong><div class="muted">${r.threat || "-"} • ${r.vuln || "-"}</div></td>
+            <td>${m.inherent}</td>
+            <td>${m.weightedEff}%</td>
+            <td>${r.responseWay}</td>
+            <td><strong>${m.residual}</strong></td>
+            <td>${appBadge}</td>
+            <td>
+              <button type="button" onclick="editItem('${r.id}')">${ar ? "تعديل" : "Edit"}</button>
+              <button type="button" class="ghost-danger" onclick="delItem('${r.id}')">${ar ? "حذف" : "Delete"}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      el("regCards").innerHTML = list.map(r => {
+        const m = calcRisk(r);
+        return `
+          <div class="mini-card">
+            <strong>${r.title}</strong>
+            <div class="muted">${r.asset || ""}</div>
+            <div style="margin-top:6px;">Inherent: <strong>${m.inherent}</strong> | Residual: <strong>${m.residual}</strong> | ${r.responseWay}</div>
+            <div class="btn-row">
+              <button type="button" onclick="editItem('${r.id}')">${ar ? "تعديل" : "Edit"}</button>
+              <button type="button" class="ghost-danger" onclick="delItem('${r.id}')">${ar ? "حذف" : "Delete"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    ["appetiteVal", "likelihoodSel", "impactSel", "responseWaySel", "acceptRiskBox", "preGateSel"].forEach(id => {
+      el(id).addEventListener("input", recalc);
+      el(id).addEventListener("change", recalc);
+    });
+    ["searchBox", "filterRespSel"].forEach(id => {
+      el(id).addEventListener("input", renderRegister);
+      el(id).addEventListener("change", renderRegister);
+    });
+
+    el("toggleLang").addEventListener("click", () => {
+      app.lang = app.lang === "ar" ? "en" : "ar";
+      localStorage.setItem("turkia_lang_v2", app.lang);
+      applyLocaleAndTheme();
+    });
+
+    el("toggleTheme").addEventListener("click", () => {
+      app.theme = app.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("turkia_theme_v2", app.theme);
+      applyLocaleAndTheme();
+    });
+
+    el("exportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(app.risks, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "turkia-risks.json";
+      a.click();
+    });
+
+    el("exportCsv").addEventListener("click", () => {
+      const rows = [["ID", "Title", "Asset", "Threat", "Vulnerability", "Inherent", "ControlEffPct", "ResponseWay", "AcceptRisk", "Residual", "WithinAppetite"]];
+      app.risks.forEach(r => {
+        const m = calcRisk(r);
+        rows.push([r.id, r.title, r.asset, r.threat, r.vuln, m.inherent, m.weightedEff, r.responseWay, r.acceptRisk, m.residual, m.within]);
+      });
+      const csv = rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "turkia-risks.csv";
+      a.click();
+    });
+
+    el("importJsonBtn").addEventListener("click", () => el("importJsonFile").click());
+    el("importJsonFile").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            app.risks = parsed;
+            persistRisks();
+            renderRegister();
+            showToast(app.lang === "ar" ? "تم استيراد JSON بنجاح" : "JSON imported");
+          }
+        } catch (_) {}
+      };
+      reader.readAsText(file);
+    });
+
+    renderPresets();
+    renderControls();
+    applyLocaleAndTheme();
+  </script>
+</body>
+</html>
